@@ -6,6 +6,7 @@
  * @ticket 22405
  * @ticket 36635
  * @ticket 40875
+ * @ticket 67234
  *
  * @group functions
  *
@@ -88,6 +89,16 @@ class Functions_SizeFormat_Test extends WP_UnitTestCase {
 			// Edge values.
 			array( TB_IN_BYTES + ( TB_IN_BYTES / 2 ) + MB_IN_BYTES, 1, '1.5 TB' ),
 			array( TB_IN_BYTES - MB_IN_BYTES - KB_IN_BYTES, 3, '1,023.999 GB' ),
+			// Values that round up to 1,024 of a unit use the next unit.
+			array( 0.9999, 0, false ),
+			array( 1023.5, 0, '1 KB' ),
+			array( MB_IN_BYTES - 513, 0, '1,023 KB' ),
+			array( MB_IN_BYTES - 512, 0, '1 MB' ),
+			array( MB_IN_BYTES - 6, 2, '1,023.99 KB' ),
+			array( MB_IN_BYTES - 5, 2, '1.00 MB' ),
+			array( GB_IN_BYTES - 1, 0, '1 GB' ),
+			array( TB_IN_BYTES - 1, 0, '1 TB' ),
+			array( PB_IN_BYTES - 1, 0, '1 PB' ),
 		);
 	}
 

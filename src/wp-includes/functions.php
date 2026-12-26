@@ -468,6 +468,7 @@ function number_format_i18n( $number, $decimals = 0 ) {
  *
  * @since 2.3.0
  * @since 6.0.0 Support for PB, EB, ZB, and YB was added.
+ * @since 7.3.0 A value that rounds up to 1024 of a unit is shown in the next unit.
  *
  * @param int|float|string $bytes    Number of bytes. Note max integer size for integers.
  * @param int              $decimals Optional. Precision of number of decimal places. Default 0.
@@ -510,8 +511,14 @@ function size_format( $bytes, $decimals = 0 ) {
 		return number_format_i18n( 0, $decimals ) . ' ' . _x( 'B', 'unit symbol' );
 	}
 
+	$precision = absint( $decimals );
+
 	foreach ( $quant as $unit => $mag ) {
-		if ( $bytes >= $mag ) {
+		/*
+		 * The unit also applies when the value rounds up to 1024 of the next smaller unit,
+		 * so that for example "1 MB" is returned instead of "1,024 KB".
+		 */
+		if ( $bytes >= $mag || ( $mag > 1 && round( $bytes / ( $mag / KB_IN_BYTES ), $precision ) >= KB_IN_BYTES ) ) {
 			return number_format_i18n( $bytes / $mag, $decimals ) . ' ' . $unit;
 		}
 	}
